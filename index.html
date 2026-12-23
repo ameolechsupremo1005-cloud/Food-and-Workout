@@ -141,6 +141,19 @@ vinegar|350|ml|20|20|0|1|0
 coconut milk|200|ml|40|200|2|3|21
 curry powder|20|g|25|320|14|58|14
 chicken breast|500|g|140|120|23|0|3
+beef|500|g|230|220|20|0|15
+shrimp|500|g|200|90|19|1|1
+tortilla|8|pc|90|140|4|23|4
+cheese|200|g|110|350|23|3|28
+tomato sauce|250|g|30|40|2|8|0
+gochujang|200|g|150|220|5|45|2
+kimchi|300|g|120|25|2|4|0
+miso|300|g|130|200|12|26|6
+fish sauce|350|ml|30|35|5|4|0
+oyster sauce|200|ml|45|110|2|25|0
+ginger|100|g|20|80|2|18|1
+chili|50|g|15|40|2|9|0
+calamansi|250|g|30|30|1|9|0
 protein shake|1|scoop|55|120|24|3|2
 protein bar|1|pc|80|200|20|22|7
 peanuts|100|g|25|590|25|16|49
@@ -250,6 +263,24 @@ Pechay and tofu stir fry|A|m|1|pechay:120,tofu:150,soy sauce:20,garlic:5,cooking
 Monggo and kangkong soup|F|m|1|monggo:60,kangkong:100,onion:30,garlic:5
 Arroz caldo with egg|F|b|1|chicken:80,egg:1,garlic:10,onion:20`.split("\n").map(l=>{const[n,c,t,r,x]=l.split("|");return{n,c,t,r:+r,x:x.split(",").map(a=>{const[k,q]=a.split(":");return[k,+q]})}});
 
+
+// more cuisines: style ; sauce ; proteins ; vegetables ; base (r=rice, n=noodles, t=tortilla)
+const P={chicken:150,pork:130,beef:120,shrimp:130,tofu:180,egg:2,bangus:170,tuna:1};
+M.forEach(m=>m.c={F:"Filipino",W:"Western",A:"Asian"}[m.c]||m.c);
+`Japanese|Teriyaki=soy sauce:25,ginger:5;chicken,pork,beef,tofu,bangus~Miso soup with=miso:20,ginger:5;tofu,chicken,shrimp,bangus~Ginger stir-fried=ginger:10,soy sauce:20,cooking oil:8;pork,beef,chicken,shrimp~Udon-style noodles with=soy sauce:20,miso:5;chicken,beef,egg,shrimp,tofu;n
+Korean|Gochujang=gochujang:25,garlic:8;chicken,pork,tofu,shrimp~Kimchi stew with=kimchi:100,gochujang:8;pork,tofu,tuna,chicken~Bulgogi-style=soy sauce:25,garlic:10,cooking oil:8;beef,pork,chicken,tofu~Japchae-style noodles with=soy sauce:20,garlic:8,cooking oil:10;beef,chicken,egg,tofu;n
+Chinese|Oyster sauce=oyster sauce:20,garlic:8,cooking oil:8;chicken,beef,pork,shrimp,tofu~Sweet and sour=tomato sauce:50,vinegar:20,cooking oil:8;chicken,pork,bangus,tofu~Chow mein with=soy sauce:20,oyster sauce:10,cooking oil:10;chicken,pork,shrimp,egg;n
+Thai|Basil-style chili=fish sauce:12,chili:8,garlic:8,cooking oil:8;chicken,pork,beef,shrimp~Coconut curry=coconut milk:80,curry powder:5;chicken,shrimp,tofu,bangus~Pad thai-style noodles with=fish sauce:12,calamansi:20,cooking oil:10;shrimp,chicken,egg,tofu;n
+Vietnamese|Lemongrass-style=fish sauce:12,calamansi:15,garlic:8,cooking oil:8;chicken,pork,beef,tofu~Noodle soup with=fish sauce:12,ginger:8,onion:30;beef,chicken,shrimp,pork;n
+Indian|Masala=curry powder:8,tomato sauce:50,cooking oil:8;chicken,tofu,egg,shrimp,beef~Yogurt curry=yogurt:60,curry powder:8,garlic:5;chicken,tofu,pork,bangus
+Italian|Pomodoro pasta with=tomato sauce:80,garlic:8,cooking oil:8;chicken,beef,shrimp,tuna,egg;n~Cheesy baked=tomato sauce:60,cheese:30;chicken,beef,tofu,pork~Garlic herb=garlic:12,calamansi:15,cooking oil:10;chicken,shrimp,bangus,pork
+Mexican|Tacos with=tomato:60,chili:5,calamansi:10;chicken,beef,pork,shrimp,tofu;t~Burrito bowl with=tomato sauce:40,chili:5,cheese:15;chicken,beef,pork,tofu,egg~Quesadilla with=cheese:35,onion:20;chicken,beef,tuna,egg;t
+American|Tomato barbecue=tomato sauce:60,soy sauce:10,vinegar:10;chicken,pork,beef,tofu~Cheeseburger-style wrap with=cheese:20,tomato:50;beef,pork,chicken;t
+Mediterranean|Lemon garlic=calamansi:20,garlic:10,cooking oil:10;chicken,bangus,shrimp,tofu~Tomato braised=tomato sauce:70,onion:30,cooking oil:8;chicken,beef,egg,bangus`
+.split("\n").forEach(line=>{const[c,styles]=line.split("|");styles.split("~").forEach(s=>{const[name,rest]=s.split("="),[sauce,prots,base="r"]=rest.split(";");
+ prots.split(",").forEach(p=>["pechay","kalabasa","eggplant","sitaw","potato"].forEach(v=>{const x=sauce.split(",").map(a=>{const[k,q]=a.split(":");return[k,+q]});x.push([p,P[p]],[v,90]);if(base=="n")x.push(["pasta",80]);if(base=="t")x.push(["tortilla",3]);
+ M.push({n:`${c}: ${name} ${p} and ${v}`,c,t:"m",r:base=="r"?1:0,x})}))})});
+
 const KEY="baon1";
 let S={set:{budget:4000,meals:2,batch:2,rice:2,cuisine:"Mixed",mode:"shop",kcal:2000,p:90,c:250,f:65,kg:70},have:{},price:{},plan:null,draft:null,log:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o,set:{...S.set,...o.set}}}catch(e){}
@@ -262,32 +293,66 @@ const total=list=>list.reduce((s,a)=>s+a.cost,0);
 const macros=(m,rice,q=1)=>{const t=[0,0,0,0];m.x.forEach(([k,n])=>I[k].m.forEach((v,i)=>t[i]+=v*(["g","ml"].includes(I[k].u)?n/100:n)*q));[200,4,45,0].forEach((v,i)=>t[i]+=v*rice);return t};
 const addUse=(u,m,times)=>{const r={...u};m.x.forEach(([k,q])=>r[k]=(r[k]||0)+q*times);return r};
 
+S.my=S.my||[];S.set.cuis=S.set.cuis||[];S.set.avoid=S.set.avoid||[];
+const loadMine=()=>{for(let i=M.length;i--;)if(M[i].own)M.splice(i,1);M.push(...(S.my||[]))};loadMine();
+const perServe=m=>m.x.reduce((a,[k,q])=>a+q/I[k].size*price(k),0);
+// price tiers are set within each meal type, so every type keeps options
+const inStyle=m=>{const s=S.set.style;if(!s||s=="any")return true;const all=M.filter(o=>o.t==m.t).map(perServe).sort((a,b)=>a-b),at=f=>all[Math.floor(f*(all.length-1))],c=perServe(m);return s=="budget"?c<=at(.4):s=="normal"?c>=at(.2)&&c<=at(.8):c>=at(.65)};
+const pickCuisine=v=>{if(v!="custom")S.set.cuis=v=="Mixed"?[]:[v];save();draw()};
+const cuisineRow=()=>{const c=S.set.cuis,v=!c.length?"Mixed":c.length==1?c[0]:"custom";return `<label id="cuisRow">Cuisine<select onchange="pickCuisine(this.value)">${["Mixed",...cuisines(),...(v=="custom"?["custom"]:[])].map(x=>`<option value="${esc(x)}" ${x==v?"selected":""}>${x=="custom"?"My ticked mix":esc(x)}</option>`).join("")}</select></label>`};
+const okMeal=m=>inStyle(m)&&(!S.set.cuis.length||S.set.cuis.includes(m.c))&&!m.x.some(a=>S.set.avoid.includes(a[0]));
+const toggle=(k,v,on)=>{S.set[k]=S.set[k].filter(a=>a!=v);if(on)S.set[k].push(v);save()};
+const checks=(k,list)=>list.map(v=>`<label class="row"><span>${esc(v)}</span><input type="checkbox" ${S.set[k].includes(v)?"checked":""} onchange="toggle('${k}','${esc(v).replace(/'/g,"")}',this.checked)${k=="cuis"?";$('cuisRow').outerHTML=cuisineRow()":""}"></label>`).join("");
+const cuisines=()=>[...new Set(M.map(m=>m.c))];
+let parts=[];
+const showParts=()=>$("parts").textContent=parts.map(a=>`${a[1]} ${I[a[0]].u} ${a[0]}`).join(", ");
+function addPart(){const q=+$("mq").value;if(!(q>0))return alert("Enter the amount per serving.");parts.push([$("mi").value,q]);$("mq").value="";showParts()}
+function saveMeal(){const n=$("mn").value.trim().replace(/[<>"'`]/g,"");if(!n||!parts.length)return alert("Add a name and at least one ingredient.");if(meal(n))return alert("That name is already used.");S.my.push({n,c:$("mc2").value.trim().replace(/[<>"'`]/g,"")||"My meals",t:$("mt").value,r:$("mr").checked?1:0,x:parts,own:1});parts=[];loadMine();save();draw()}
+function delMeal(i){S.my.splice(i,1);loadMine();save();draw()}
+const myCard=()=>`<div class="card"><h2>🍲 Add my own meal</h2><div class="grid"><input id="mn" placeholder="Meal name"><input id="mc2" placeholder="Cuisine or country"><select id="mt"><option value="m">Main meal</option><option value="b">Brunch or breakfast</option><option value="s">Snack</option></select><label class="row">With rice<input id="mr" type="checkbox"></label><select id="mi">${Object.keys(I).filter(k=>k!="rice").map(k=>`<option value="${k}">${k} (${I[k].u})</option>`).join("")}</select><input id="mq" type="number" placeholder="Amount"></div><p><button class="alt" onclick="addPart()">Add ingredient</button> <button onclick="saveMeal()">Save meal</button></p><small id="parts">${parts.map(a=>`${a[1]} ${I[a[0]].u} ${a[0]}`).join(", ")}</small>${S.my.map((m,i)=>`<div class="row"><span>${esc(m.n)} (${esc(m.c)})</span><button class="alt" onclick="delMeal(${i})">Remove</button></div>`).join("")}</div>
+<div class="card"><details><summary>🚫 Ingredients to avoid</summary>${checks("avoid",Object.keys(I).filter(k=>k!="rice"))}</details></div>`;
+
+S.cooked=S.cooked||[];
+const addDays=(d,n)=>{const t=new Date(d+"T12:00");t.setDate(t.getDate()+n);return day(t)};
+function batches(p){const out=[];p.days.forEach((d,i)=>d.forEach((x,j)=>{if(!x||x.left)return;const on=[i];while(p.days[on[on.length-1]+1]?.[j]?.left)on.push(on[on.length-1]+1);const ing={};on.forEach(k=>meal(x.n).x.forEach(([n,q])=>ing[n]=(ing[n]||0)+q*(p.days[k][j].q||1)));out.push({n:x.n,i,j,on,ing,serv:Math.round(on.reduce((a,k)=>a+(p.days[k][j].q||1),0)*100)/100})}));return out}
+const ingText=ing=>Object.entries(ing).map(([k,q])=>`${Math.round(q*10)/10} ${I[k].u} ${k}`).join(", ");
+const schedule=p=>`<div class="card"><details><summary>👨‍🍳 Cooking schedule: what to cook and when to eat it</summary>${batches(p).map((b,k)=>`<div class="row"><span><b>Day ${b.i+1} (${addDays(p.start,b.i)}): cook ${esc(b.n)}</b><br><small>${b.serv} servings. Eat on day ${b.on.map(o=>o+1).join(", ")}.<br>${ingText(b.ing)}</small></span>${S.draft?"":`<button onclick="cookPlan(${k})">Cooked</button>`}</div>`).join("")}</details></div>`;
+function addCooked(n,serv,ing,where,date){const used={};for(const k in ing){used[k]=Math.min(ing[k],S.have[k]||0);S.have[k]=(S.have[k]||0)-used[k]}const per1=Object.fromEntries(Object.entries(ing).map(([k,q])=>[k,q/serv]));S.cooked.unshift({id:Date.now(),n,serv,left:serv,ing,used,per1,where,date})}
+function cookPlan(k){const b=batches(S.plan)[k],date=day();if(S.cooked.some(c=>c.n==b.n&&c.date==date))return alert("Already added today.");addCooked(b.n,b.serv,b.ing,"Fridge",date);save();tab="Cooked";draw()}
+let pot=[];
+const potText=()=>ingText(Object.fromEntries(pot));
+function fillPot(){const m=meal($("cn").value),s=+$("cs").value||1;if(!m)return alert("Pick a meal from the list, or add ingredients yourself.");pot=m.x.map(([k,q])=>[k,q*s]);$("pot").textContent=potText()}
+function potAdd(){const k=$("ci").value,q=+$("cq").value;if(!(q>0))return alert("Enter the amount.");pot=pot.filter(a=>a[0]!=k).concat([[k,q]]);$("cq").value="";$("pot").textContent=potText()}
+function saveCooked(){const n=$("cn").value.trim(),s=+$("cs").value;if(!n||!(s>0)||!pot.length)return alert("Enter the name, servings and ingredients.");addCooked(n,s,Object.fromEntries(pot),$("cw").value,$("cd").value||day());pot=[];save();draw()}
+function eatCooked(id,date){const c=S.cooked.find(c=>c.id==id),q=Math.min(1,c.left);if(q<=0)return;const m=[0,0,0,0];for(const k in c.per1)I[k].m.forEach((v,i)=>m[i]+=v*c.per1[k]*per(k)*q);if(meal(c.n)?.r)[200,4,45,0].forEach((v,i)=>m[i]+=v*q);c.left=Math.round((c.left-q)*100)/100;entry(date).food.push({n:c.n,m,cid:id,took:q});save();draw()}
+function delCooked(id){const c=S.cooked.find(c=>c.id==id);if(c.left==c.serv)for(const k in c.used)S.have[k]=(S.have[k]||0)+c.used[k];S.cooked=S.cooked.filter(c=>c.id!=id);save();draw()}
 function build(){
  const s=S.set,types={2:["b","m"],3:["b","m","m"],4:["b","m","m","s"],5:["b","m","s"]}[s.meals];
  const share=types.map(t=>t=="s"?.5:1),sum=share.reduce((a,b)=>a+b);
- const days=[...Array(15)].map(()=>[]),last={};let use={};
- const limit=s.mode=="free"?Infinity:s.mode=="pantry"?0:s.budget;
- for(let d=0;d<15;d+=s.batch){
-  const len=Math.min(s.batch,15-d);
-  types.forEach((t,slot)=>{
-   const target=s.kcal*share[slot]/sum,goalP=s.p*share[slot]/sum;
-   const opts=M.filter(m=>(m.t==t||(t=="b"&&slot==0&&s.meals==2&&m.t=="m"))&&(s.cuisine=="Mixed"||m.c=={Filipino:"F",Western:"W",Asian:"A"}[s.cuisine])&&(last[m.n]===undefined||d-last[m.n]>=7)).map(m=>{
-    const rice=m.r?Math.max(0,Math.min(s.rice,Math.round((target-macros(m,0)[0])/100)/2)):0;
-    const mac=macros(m,rice),u=addUse(use,m,len),cost=total(shop(u));
-    const score=Math.abs(target-mac[0])+8*Math.max(0,goalP-mac[1])+2*(cost-total(shop(use)))/len+Math.random()*150;
-    return{m,rice,u,cost,score}});
-   const pace=limit*(s.p>110?.65:.85)*Math.min(1,(d+len)/15+.15);
-   let ok=opts.filter(o=>o.cost<=pace).sort((a,b)=>a.score-b.score)[0]||opts.filter(o=>o.cost<=limit).sort((a,b)=>a.cost-b.cost)[0];
-   for(let i=0;i<len;i++)days[d+i][slot]=ok?{n:ok.m.n,rice:ok.rice,left:i>0}:null;
-   if(ok){use=ok.u;last[ok.m.n]=d}
-  });
- }
- const list=shop(use);
- S.draft={days,list,cost:total(list),budget:s.budget,mode:s.mode,start:day()};tune(S.draft);save();
-}
+ const limit=s.mode=="free"?Infinity:s.mode=="pantry"?0:s.budget,safe=M.filter(m=>!m.x.some(a=>s.avoid.includes(a[0])));
+ const run=cheap=>{const days=[...Array(15)].map(()=>[]),last={};let use={},empty=0;
+  for(let d=0;d<15;d+=s.batch){const len=Math.min(s.batch,15-d);
+   types.forEach((t,slot)=>{
+    const target=s.kcal*share[slot]/sum,goalP=s.p*share[slot]/sum,typeOk=m=>m.t==t||(t=="b"&&s.meals==2&&m.t=="m"),fresh=m=>last[m.n]===undefined||d-last[m.n]>=7,now=m=>last[m.n]!==d;
+    // strictest first; each later level relaxes one thing, never the budget or avoided ingredients
+    const levels=[m=>typeOk(m)&&okMeal(m)&&fresh(m),m=>typeOk(m)&&okMeal(m)&&now(m),m=>okMeal(m)&&now(m)&&(typeOk(m)||m.t==(t=="s"?"b":"m")),m=>typeOk(m)&&now(m),m=>true];
+    let ok=null;const have=total(shop(use));
+    for(let L=0;L<levels.length&&!ok;L++){
+     const opts=safe.filter(levels[L]).map(m=>{const rice=m.r?Math.max(0,Math.min(s.rice,Math.round((target-macros(m,0)[0])/100)/2)):0,u=addUse(use,m,len),cost=total(shop(u)),mac=macros(m,rice);
+      return{m,rice,u,cost,L,score:cheap?(cost-have)*10+Math.random()*50:Math.abs(target-mac[0])+8*Math.max(0,goalP-mac[1])+2*(cost-have)/len+Math.random()*150}}).filter(o=>o.cost<=limit);
+     const pace=limit*(s.p>110?.65:.85)*Math.min(1,(d+len)/15+.15);
+     ok=opts.filter(o=>o.cost<=pace).sort((a,b)=>a.score-b.score)[0]||opts.sort((a,b)=>a.cost-b.cost)[0];
+    }
+    for(let i=0;i<len;i++){days[d+i][slot]=ok?{n:ok.m.n,rice:ok.rice,left:i>0,alt:ok.L>=3?"outside your cuisine or style, to fill the gap":ok.L==1?"repeated to fill the gap":""}:null;if(!ok)empty++}
+    if(ok){use=ok.u;last[ok.m.n]=d}
+   })}
+  return{days,use,empty}};
+ let r=run(false);if(r.empty){const c=run(true);if(c.empty<r.empty)r=c}
+ const list=shop(r.use);
+ S.draft={days:r.days,list,cost:total(list),budget:s.budget,mode:s.mode,start:day()};tune(S.draft);save();}
 
 const addons=(p,i)=>Object.entries(p.extra?.[i]||{}).filter(a=>a[1]).map(([k,v])=>`${v} ${I[k].u} ${k}`).join(", ");
-function eatAdd(i,d){const e=S.plan.extra[i],used={};for(const k in e){used[k]=Math.min(e[k],S.have[k]||0);S.have[k]=(S.have[k]||0)-used[k]}entry(d).food.push({n:"Add-ons",m:dayMac([],e),used});save();draw()}
+function eatAdd(i,d,f=1){const e=S.plan.extra[i],used={};for(const k in e){used[k]=Math.min(e[k]*f,S.have[k]||0);S.have[k]=(S.have[k]||0)-used[k]}entry(d).food.push({n:f==1?"Add-ons":`Add-ons (${Math.round(f*100)}%)`,m:dayMac([],e).map(v=>v*f),used});save();draw()}
 const meal=n=>M.find(m=>m.n==n);
 const mx=x=>macros(meal(x.n),x.rice,x.q||1);
 I.rice={size:1e9,u:"cup",price:0,m:[200,4,45,0]};
@@ -424,6 +489,7 @@ function coach(){const F=S.fit,b=bmi();
  +p.days.map((x,d)=>`<div class="card"><h2>Day ${d+1} · ${sessionDate(w,d)}</h2><b>${x.t}</b>${(x.ex||[]).map(e=>`<div class="row"><span>${e}</span><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e+" proper form")}">▶ form</a></div>`).join("")}${x.note?`<br><small>${x.note}</small>`:""}${x.met?`<p><button class="${F.done[w+"-"+d]?"alt":""}" onclick="doneDay(${w},${d})">${F.done[w+"-"+d]?"✓ Done (tap to undo)":"Mark done"}</button></p>`:""}</div>`).join("")}
 
 const V={
+Cooked(){return `<div class="card"><h2>🍳 Add food I cooked</h2><div class="grid"><input id="cn" list="meals" placeholder="Meal name"><input id="cs" type="number" min="1" placeholder="Servings made"><select id="cw"><option>Fridge</option><option>Freezer</option></select><label>Date cooked<input id="cd" type="date" value="${day()}"></label></div><datalist id="meals">${M.map(m=>`<option value="${esc(m.n)}">`).join("")}</datalist><p><button class="alt" onclick="fillPot()">Fill ingredients from this meal</button></p><div class="grid"><select id="ci">${Object.keys(I).filter(k=>k!="rice").map(k=>`<option value="${k}">${k} (${I[k].u})</option>`).join("")}</select><input id="cq" type="number" placeholder="Total amount used"><button class="alt" onclick="potAdd()">Add ingredient</button><button onclick="saveCooked()">Save cooked food</button></div><small id="pot">${potText()}</small></div>`+(S.cooked.map(c=>{const until=addDays(c.date,c.where=="Fridge"?2:90),old=day()>until;return `<div class="card"><h2>${esc(c.n)}</h2><div class="big">${c.left} of ${c.serv} servings left</div><p class="${old&&c.left?"bad":""}">${c.where}. Cooked ${c.date}, ${c.where=="Fridge"?"eat by":"best by"} ${until}${old&&c.left?". Past its date, throw it out if unsure.":""}</p><small>${ingText(c.ing)}</small><p>${c.left>0?`<button onclick="eatCooked(${c.id})">Eat 1 serving</button> `:""}<button class="alt" onclick="delCooked(${c.id})">Remove</button></p></div>`}).join("")||'<div class="card">Nothing cooked yet.</div>')},
 Tools(){const y=month.getFullYear(),m=month.getMonth(),n=new Date(y,m+1,0).getDate(),pad=month.getDay(),p=S.plan;
  const cells=[..."SMTWTFS"].map(x=>`<b>${x}</b>`).join("")+"<span></span>".repeat(pad)+[...Array(n)].map((_,i)=>{const d=day(new Date(y,m,i+1)),k=p?Math.round((new Date(d)-new Date(p.start))/864e5):-1;return `<button class="${d==(sel||day())?"":"alt"}" style="padding:6px 0;min-height:44px" onclick="sel='${d}';draw()">${i+1}${p?.days[k]||S.log[d]?.food?.length?" •":""}</button>`}).join("");
  return `<div class="card"><div class="row"><button class="alt" onclick="shift(-1)">‹</button><b>${month.toLocaleString("en",{month:"long",year:"numeric"})}</b><button class="alt" onclick="shift(1)">›</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">${cells}</div></div>
@@ -441,29 +507,31 @@ Today(){
  ${(e.food||[]).map((f,j)=>`<div class="row"><span>${esc(f.n)}<br><small>${Math.round((f.m||[0])[0])} kcal logged${f.kcal!=null?" (amount edited)":""}</small></span><button class="alt" onclick="undo(${j})">Remove</button></div>`).join("")}</div>`},
 Plan(){
  const p=S.draft||S.plan;
- let h=`<div class="card"><div class="grid">${field("budget","Budget for 15 days (₱)")}${pick("mode","Spending",[["shop","Stay within budget"],["pantry","Use my groceries only"],["free","Free, no limit"]])}${pick("cuisine","Cuisine",["Mixed","Filipino","Western","Asian"].map(x=>[x,x]))}${pick("meals","Meals a day",[[2,"2: brunch, dinner"],[3,"3"],[4,"3 and a snack"],[5,"2 and a snack"]])}${pick("batch","Batch cooking",[[1,"Cook daily"],[2,"Cook for 2 days"],[3,"Cook for 3 days"]])}${field("rice","Most rice per meal (cups)")}</div><p><button onclick="this.textContent='Planning…';this.disabled=true;setTimeout(()=>{build();draw()},30)">Suggest 15 days</button></p></div>`;
+ let h=`<div class="card"><div class="grid">${field("budget","Budget for 15 days (₱)")}${pick("mode","Spending",[["shop","Stay within budget"],["pantry","Use my groceries only"],["free","Free, no limit"]])}${cuisineRow()}${pick("style","Food style",[["any","Any"],["budget","Budget"],["normal","Normal"],["fancy","Fancy"]])}${pick("meals","Meals a day",[[2,"2: brunch, dinner"],[3,"3"],[4,"3 and a snack"],[5,"2 and a snack"]])}${pick("batch","Batch cooking",[[1,"Cook daily"],[2,"Cook for 2 days"],[3,"Cook for 3 days"]])}${field("rice","Most rice per meal (cups)")}</div><details><summary>🌏 Cuisines (${M.length} meals; or tick several here; none means all)</summary>${checks("cuis",cuisines())}</details><p><button onclick="this.textContent='Planning…';this.disabled=true;setTimeout(()=>{build();draw()},30)">Suggest 15 days</button></p></div>`;
  if(!p)return h;
  const n=p.days.flat(),empty=n.filter(x=>!x).length;
  const avg=k=>Math.round(p.days.reduce((a,d,i)=>a+dayMac(d,p.extra?.[i])[k],0)/15);
  const gaps=["protein","carbs","fat"].map((n,j)=>[n,p.days.filter((d,i)=>Math.abs(dayMac(d,p.extra?.[i])[j+1]-[S.set.p,S.set.c,S.set.f][j])>5).length]).filter(a=>a[1]);
  h+=`<div class="card"><div class="big">${peso(p.cost)}</div>to shop${p.mode=="free"?" (no limit)":`, budget ${peso(p.budget)}`}
- <p>${gaps.length?gaps.map(a=>`${a[0]} is more than 5 g off on ${a[1]} days`).join(", ")+". Raise the budget, choose Mixed cuisine or check that your goals add up to your calories.":"Protein, carbs and fat are within 5 g of your goals every day."}</p>
+ <p>${gaps.length?gaps.map(a=>`${a[0]} is more than 5 g off on ${a[1]} days`).join(", ")+". Raise the budget, tick more cuisines or check that your goals add up to your calories.":"Protein, carbs and fat are within 5 g of your goals every day."}</p>
  <p>Daily average: ${avg(0)} kcal, ${avg(1)} g protein, ${avg(2)} g carbs, ${avg(3)} g fat</p>
  ${avg(0)<S.set.kcal*.9?`<p class="bad">Below your ${S.set.kcal} kcal goal. Try more rice, more meals a day or a bigger budget.</p>`:""}${empty?`<p class="bad">${empty} meals could not be filled with this budget, these groceries or this cuisine.</p>`:""}
  ${S.draft?`<button onclick="confirmPlan()">Confirm plan</button> <small>Preview, not saved as your plan yet.</small>`:""}</div>
- <div class="card"><h2>Grocery list</h2>${p.list.length?p.list.map((a,j)=>`<label class="row"><span>${a.k}: ${a.n} × ${I[a.k].size} ${I[a.k].u}</span><span>${peso(a.cost)} ${S.draft?"":`<input type="checkbox" ${a.done?"checked":""} onchange="bought(${j},this.checked)">`}</span></label>`).join(""):"Nothing to buy."}<small>Freeze meat and fish you will not cook within 2 days. Buy vegetables in two trips.</small></div>`;
- return h+p.days.map((d,i)=>`<div class="card"><h2>Day ${i+1}</h2><small>${["kcal","protein","carbs","fat"].map((n,k)=>Math.round(dayMac(d,p.extra?.[i])[k])+" "+n).join(" · ")}${addons(p,i)?"<br>Add-ons: "+addons(p,i):""}</small>${d.map((x,j)=>`<div class="row"><span>${slotLabel(p,j)}</span><span>${x?`<b>${x.n}</b> <small>${x.q||1}×, ${x.rice} rice</small>${x.left?" <small>🧊 leftover</small>":""}${info(x.n)}${S.draft&&!x.left?`<button class="alt" onclick="swap(${i},${j})">🔁 Swap</button>`:""}`:"<small>not filled: nothing fits</small>"}</span></div>`).join("")}</div>`).join("")},
+ ${""}<div class="card"><h2>Grocery list</h2>${p.list.length?p.list.map((a,j)=>`<label class="row"><span>${a.k}: ${a.n} × ${I[a.k].size} ${I[a.k].u}</span><span>${peso(a.cost)} ${S.draft?"":`<input type="checkbox" ${a.done?"checked":""} onchange="bought(${j},this.checked)">`}</span></label>`).join(""):"Nothing to buy."}<small>Freeze meat and fish you will not cook within 2 days. Buy vegetables in two trips.</small></div>`;
+ return h+schedule(p)+p.days.map((d,i)=>`<div class="card"><h2>Day ${i+1}</h2><small>${["kcal","protein","carbs","fat"].map((n,k)=>Math.round(dayMac(d,p.extra?.[i])[k])+" "+n).join(" · ")}${addons(p,i)?"<br>Add-ons: "+addons(p,i):""}</small>${d.map((x,j)=>`<div class="row"><span>${slotLabel(p,j)}</span><span>${x?`<b>${x.n}</b> <small>${x.q||1}×, ${x.rice} rice</small>${x.left?" <small>🧊 leftover</small>":""}${x.alt?` <small>(${x.alt})</small>`:""}${info(x.n)}${S.draft?`<button class="alt" onclick="swap(${i},${j})">🔁 Swap${x.left||p.days[i+1]?.[j]?.left?" batch":""}</button>`:""}`:"<small>not filled: even the cheapest meal is over your budget or groceries</small>"}</span></div>`).join("")}</div>`).join("")},
 Groceries(){return `<div class="card"><h2>What I have and what it costs</h2><small>Enter the amount you already own. Change prices to match your market.</small>${Object.entries(I).filter(a=>a[0]!="rice").map(([k,v])=>`<div class="row"><span>${k}<br><small>pack of ${v.size} ${v.u}</small></span><label>Have (${v.u})<input type="number" min="0" value="${S.have[k]||""}" onchange="S.have['${k}']=Math.max(0,+this.value);save()"></label><label>₱ a pack<input type="number" min="0" value="${price(k)}" onchange="S.price['${k}']=Math.max(0,+this.value);save()"></label></div>`).join("")}</div>`},
 Exercise(){return coach()+gearCard()+`<div class="card"><h2>Log exercise</h2><div class="grid">${field("kg","My weight (kg)")}<label>Activity<select id="act"><option value="3.5">Walking</option><option value="8">Jogging</option><option value="5">Weight training</option><option value="8">Jump rope or HIIT</option><option value="6">Cycling</option><option value="2.5">Stretching</option></select></label><label>Minutes<input id="min" type="number" min="1"></label><button onclick="burned()">Add exercise</button></div><small>Calories burned are estimates.</small></div>
  <div class="card"><h2>⚖️ Weight</h2><div class="grid"><input id="wt" type="number" step="0.1" placeholder="Today in kg"><button onclick="weigh()">Save weight</button></div>${Object.keys(S.log).filter(d=>S.log[d].wt).sort().reverse().slice(0,8).map(d=>`<div class="row"><span>${d}</span><b>${S.log[d].wt} kg</b></div>`).join("")}</div>
  <div class="card"><h2>Last 7 days</h2>${[...Array(7)].map((_,i)=>{const d=day(new Date(Date.now()-i*864e5)),e=S.log[d]||{};return `<div class="row"><span>${d}</span><span>${Math.round(totals(e)[0])} eaten, ${(e.burn||[]).reduce((a,b)=>a+b.k,0)} burned</span></div>`}).join("")}</div>`},
-Settings(){return `<div class="card"><h2>Daily goals</h2><div class="grid">${field("kcal","Calories")}${field("p","Protein (g)")}${field("c","Carbs (g)")}${field("f","Fat (g)")}</div><small>Planning aims at calories and protein. Carbs and fat are tracked only. Starting numbers are placeholders, not advice.</small></div>
+Settings(){return myCard()+`<div class="card"><h2>Daily goals</h2><div class="grid">${field("kcal","Calories")}${field("p","Protein (g)")}${field("c","Carbs (g)")}${field("f","Fat (g)")}</div><small>Planning aims at calories and protein. Carbs and fat are tracked only. Starting numbers are placeholders, not advice.</small></div>
  <div class="card"><h2>Backup</h2><button onclick="backup()">Export backup</button><label>Restore a backup<input type="file" accept=".json" onchange="restore(this)"></label></div>`}
 };
 let tab="Plan",month=new Date(new Date().getFullYear(),new Date().getMonth(),1),sel=null;
 const shift=n=>{month=new Date(month.getFullYear(),month.getMonth()+n,1);draw()};
+const amount=(id,call)=>`<span style="display:flex;gap:6px;align-items:center;flex:none"><input id="${id}" type="number" min="1" max="500" step="25" value="100" aria-label="Percent of the planned portion" style="width:72px">%<button onclick="${call}ateShare('${id}'))">I ate it</button></span>`;
+const ateShare=id=>{const v=+$(id).value;return v>0?v/100:1};
 function dayInfo(d){const p=S.plan,i=p?Math.round((new Date(d)-new Date(p.start))/864e5):-1,pl=p?.days[i],e=S.log[d]||{},past=d<=day(),t=totals(e);
- let h=`<h2>${d}</h2><b>Planned</b>${pl?pl.map((x,j)=>`<div class="row"><span>${slotLabel(p,j)}: ${x?x.n:"not filled"}</span>${x&&past?`<button onclick="eat(${i},${j},null,'${d}')">I ate it</button>`:""}</div>`).join("")+(addons(p,i)?`<div class="row"><span>Add-ons: ${addons(p,i)}</span>${past?`<button onclick="eatAdd(${i},'${d}')">I ate it</button>`:""}</div>`:""):"<br><small>No plan for this day.</small>"}`;
+ let h=`<h2>${d}</h2><b>Planned</b><br><small>Set how much you ate: 100% is the planned portion, 50% is half, 150% is one and a half.</small>${pl?pl.map((x,j)=>`<div class="row"><span>${slotLabel(p,j)}: ${x?x.n:"not filled"}</span>${x&&past?amount("a"+j,`eat(${i},${j},null,'${d}',`):""}</div>`).join("")+(addons(p,i)?`<div class="row"><span>Add-ons: ${addons(p,i)}</span>${past?amount("ax",`eatAdd(${i},'${d}',`):""}</div>`:""):"<br><small>No plan for this day.</small>"}`;
  if(!past)return h+"<p><small>You can log this day when it arrives.</small></p>";
  h+=`<p><b>Eaten</b>: ${["kcal","protein","carbs","fat"].map((n,k)=>Math.round(t[k])+" "+n).join(" · ")}</p>${(e.food||[]).map((x,j)=>{const m=totals({food:[x]});return `<div class="row"><span>${esc(x.n)}</span><button class="alt" onclick="undo(${j},'${d}')">Remove</button></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">${["kcal","Protein","Carbs","Fat"].map((n,k)=>`<label>${n}<input type="number" min="0" value="${Math.round(m[k])}" onchange="editFood('${d}',${j},${k},this.value)"></label>`).join("")}</div>`}).join("")}
  <p><b>Add food</b></p><div class="grid"><input id="pn" placeholder="Food name"><input id="pk" type="number" placeholder="kcal"><input id="pp" type="number" placeholder="Protein g"><input id="pc" type="number" placeholder="Carbs g"><input id="pf" type="number" placeholder="Fat g"><button onclick="addFood('${d}')">Add food</button></div>
@@ -481,28 +549,29 @@ function setDay(d,k,v){entry(d)[k]=num(v);save()}
 function calc(){const v=id=>Math.max(0,+$(id).value||0);$("out").textContent=`${Math.round(4*v("mp")+4*v("mc")+9*v("mf"))} kcal`}
 function split(){const v=id=>Math.max(0,+$(id).value||0),k=v("sk"),a=v("sp"),b=v("sc"),c=v("sf");if(Math.round(a+b+c)!=100)return $("sout").textContent="The three percentages must add up to 100.";$("sout").textContent=`${Math.round(k*a/400)} g protein, ${Math.round(k*b/400)} g carbs, ${Math.round(k*c/900)} g fat`}
 function useGoals(){const v=id=>Math.max(0,+$(id).value||0),p=v("mp"),c=v("mc"),f=v("mf");if(!(p&&c&&f))return alert("Enter protein, carbs and fat first.");Object.assign(S.set,{p,c,f,kcal:Math.round(4*p+4*c+9*f)});save();alert("Goals saved. Suggest a new plan to use them.")}
-const ICON={Today:"☀️",Plan:"🗓️",Groceries:"🛒",Exercise:"🏋️",Settings:"⚙️",Tools:"🧮"};
-const clean=()=>[S.plan,S.draft].forEach(p=>p&&(p.days=p.days.map(d=>d.map(x=>x&&x.n?x:null))));
+const ICON={Today:"☀️",Plan:"🗓️",Groceries:"🛒",Exercise:"🏋️",Settings:"⚙️",Tools:"🧮",Cooked:"🍳"};
+const clean=()=>[S.plan,S.draft].forEach(p=>p&&(p.days=p.days.map(d=>d.map(x=>x&&x.n&&meal(x.n)?x:null))));
 function go(k){tab=k;draw();scrollTo(0,0);}
 const info=n=>`<details><summary>🍳 Ingredients and tutorial</summary><small>${meal(n).x.map(([k,q])=>q+" "+I[k].u+" "+k).join(", ")}</small><br><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent("how to cook "+n)}">▶ Search YouTube</a></details>`;
 function swap(i,j){const p=S.draft,old=p.days[i][j],cur=meal(old.n);let a=i,b=i+1;while(a>0&&p.days[a][j]?.left)a--;while(b<15&&p.days[b][j]?.left)b++;
  const limit=p.mode=="free"?Infinity:p.mode=="pantry"?0:p.budget,near=new Set(p.days.slice(Math.max(0,a-6),b+6).flat().map(x=>x?.n));
- const opts=M.filter(m=>m.t==cur.t&&!near.has(m.n)&&(S.set.cuisine=="Mixed"||m.c==S.set.cuisine[0])).map(m=>{const days=p.days.map((d,di)=>d.map((x,si)=>x&&(di>=a&&di<b&&si==j?{n:m.n,rice:m.r?1:0,left:di>a}:{...x,q:1})));return{days,cost:total(shop(useOf({days})))}}).filter(o=>o.cost<=limit);
+ const opts=M.filter(m=>m.t==cur.t&&!near.has(m.n)&&okMeal(m)).map(m=>{const days=p.days.map((d,di)=>d.map((x,si)=>x&&(di>=a&&di<b&&si==j?{n:m.n,rice:m.r?1:0,left:di>a}:{...x,q:1})));return{days,cost:total(shop(useOf({days})))}}).filter(o=>o.cost<=limit);
  if(!opts.length)return alert("No other meal fits your budget and cuisine here.");
  p.days=opts[Math.floor(Math.random()*opts.length)].days;tune(p);save();draw()}
 function water(n){const e=entry();e.water=Math.max(0,(e.water||0)+n);save();draw()}
 function weigh(){const w=+$("wt").value;if(!(w>0))return alert("Enter your weight.");entry().wt=w;S.set.kg=w;save();draw()}
 function draw(){clean();$("app").innerHTML=V[tab]();document.querySelectorAll(".bg").forEach(b=>b.classList.toggle("on",b.id=="bg-"+tab));$("nav").innerHTML=Object.keys(V).map(k=>`<button class="${k==tab?"on":""}" onclick="go('${k}')"><span style="font-size:1.35rem">${ICON[k]}</span>${k}</button>`).join("");
- document.querySelectorAll("[data-set]").forEach(el=>el.onchange=()=>{const k=el.dataset.set;S.set[k]=["mode","cuisine"].includes(k)?el.value:Math.max(k=="rice"?0:1,+el.value);save()})}
+ document.querySelectorAll("[data-set]").forEach(el=>el.onchange=()=>{const k=el.dataset.set;S.set[k]=["mode","cuisine","style"].includes(k)?el.value:Math.max(k=="rice"?0:1,+el.value);save()})}
 const entry=(d=day())=>S.log[d]??={food:[],burn:[]};
 function confirmPlan(){S.plan=S.draft;S.draft=null;save();draw()}
 function bought(j,on){const a=S.plan.list[j];a.done=on;S.have[a.k]=Math.max(0,(S.have[a.k]||0)+(on?1:-1)*a.n*I[a.k].size);save()}
-function eat(i,j,kcal,d){const x=S.plan.days[i][j],used={};meal(x.n).x.forEach(([k,q])=>{used[k]=Math.min(q*(x.q||1),S.have[k]||0);S.have[k]=(S.have[k]||0)-used[k]});entry(d).food.push({n:x.n,m:mx(x),used,kcal:(kcal==null?null:+kcal)});save();draw()}
+function eat(i,j,kcal,d,f=1){const x=S.plan.days[i][j],tag=f==1?"":` (${Math.round(f*100)}%)`,used={},c=S.cooked.find(c=>c.n==x.n&&c.left>0);
+ if(c){const q=Math.min(c.left,(x.q||1)*f);c.left=Math.round((c.left-q)*100)/100;entry(d).food.push({n:x.n+tag,m:mx(x).map(v=>v*f),kcal:(kcal==null?null:+kcal),cid:c.id,took:q});save();return draw()}meal(x.n).x.forEach(([k,q])=>{used[k]=Math.min(q*(x.q||1)*f,S.have[k]||0);S.have[k]=(S.have[k]||0)-used[k]});entry(d).food.push({n:x.n+tag,m:mx(x).map(v=>v*f),used,kcal:(kcal==null?null:+kcal)});save();draw()}
 function other(){const v=id=>Math.max(0,+$(id).value);if(!$("fn").value)return alert("Enter a food name.");entry().food.push({n:$("fn").value,m:[v("fk"),v("fp"),v("fc"),v("ff")]});save();draw()}
-function undo(j,d){const f=entry(d).food.splice(j,1)[0];for(const k in f.used||{})S.have[k]=(S.have[k]||0)+f.used[k];save();draw()}
+function undo(j,d){const f=entry(d).food.splice(j,1)[0];if(f.cid){const c=S.cooked.find(c=>c.id==f.cid);if(c)c.left=Math.round((c.left+f.took)*100)/100}for(const k in f.used||{})S.have[k]=(S.have[k]||0)+f.used[k];save();draw()}
 function burned(){const min=+$("min").value;if(!(min>0))return alert("Enter the minutes.");entry().burn.push({k:Math.round($("act").value*S.set.kg*min/60)});save();draw()}
 function backup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="baon-backup.json";a.click()}
-function restore(el){el.files[0]?.text().then(t=>{try{const o=JSON.parse(t);if(!o.set||!o.log)throw 0;S=o;save();draw()}catch(e){alert("That is not a Baon backup file.")}})}
+function restore(el){el.files[0]?.text().then(t=>{try{const o=JSON.parse(t);if(!o.set||!o.log)throw 0;S={...o,set:{cuis:[],avoid:[],...o.set},fit:{...S.fit,...o.fit},my:o.my||[],cooked:o.cooked||[]};loadMine();save();draw()}catch(e){alert("That is not a Baon backup file.")}})}
 draw();
 
 </script>
